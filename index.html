@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CASA">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple180.png">
+<link rel="icon" href="icon192.png">
+<title>PRESUPUESTO CASA</title>
+<style>
+:root{--bg:#000;--c1:#111114;--c2:#1b1b20;--ln:#2b2b33;--tx:#f4f4f6;--mu:#9b9ba6;--ac:#4f8cff;--ok:#2fbf71;--wa:#f5a524;--ba:#ef4444;--r:14px;--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx)}
+body{font:16px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;text-transform:uppercase;-webkit-text-size-adjust:100%;overscroll-behavior-y:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+input,textarea,button{font:inherit;color:inherit;text-transform:uppercase}
+button{cursor:pointer}
+::placeholder{color:#5f5f69;text-transform:uppercase}
+.wrap{max-width:560px;margin:0 auto;padding:0 12px calc(16px + var(--sb))}
+header.top{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;gap:8px;padding:8px 12px;max-width:560px;margin:0 auto}
+.top h1{font-size:17px;margin:0;flex:1;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:40px;height:40px;flex:none;border-radius:12px;border:1px solid var(--ln);background:var(--c1);display:grid;place-items:center;font-size:20px;padding:0}
+.dot{width:10px;height:10px;flex:none;border-radius:50%;background:#555}
+.dot.ok{background:var(--ok)}.dot.wa{background:var(--wa)}.dot.ba{background:var(--ba)}
+.card{background:var(--c1);border:1px solid var(--ln);border-radius:var(--r);padding:12px;margin:10px 0}
+.lbl{font-size:12px;color:var(--mu);letter-spacing:.4px;margin:0 0 6px;font-weight:600}
+.big{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.bar{height:8px;border-radius:6px;background:var(--c2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.bar i.wa{background:var(--wa)}.bar i.ba{background:var(--ba)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:var(--r);border:1px solid var(--ln);background:var(--c2);font-weight:700;font-size:16px;padding:10px 12px}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.mic{min-height:76px;font-size:20px;background:linear-gradient(135deg,#2563eb,#7c3aed);border:0;color:#fff;margin-top:4px}
+.btn.dan{background:transparent;border-color:#5a1e1e;color:#ff8a8a}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--ln);background:var(--c1);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;min-height:38px}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+.cc{border:1px solid var(--ln);background:var(--c1);border-radius:12px;padding:6px 4px;font-size:10.5px;font-weight:700;text-align:center;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1}
+.cc span{font-size:19px}.cc.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.in{width:100%;background:var(--c1);border:1px solid var(--ln);border-radius:12px;padding:12px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+.in:focus{border-color:var(--ac)}
+.nocase{text-transform:none!important}
+.monto{font-size:32px;font-weight:800;text-align:center;padding:10px;margin-top:8px}
+.sticky{position:sticky;bottom:0;background:linear-gradient(rgba(0,0,0,0),#000 35%);padding:14px 0 calc(8px + var(--sb));margin-top:6px;z-index:3}
+.it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--ln)}
+.it:last-child{border-bottom:0}
+.it b{display:block;font-size:14px;word-break:break-word}.it small{display:block;color:var(--mu);font-size:11px;margin-top:2px}
+.it .m{font-weight:800;white-space:nowrap;font-size:15px}
+.cr{padding:9px 0;border-bottom:1px solid var(--ln)}.cr:last-child{border-bottom:0}
+.cr .nm{font-weight:700;font-size:14px}.cr .vv{font-size:12px;color:var(--mu);margin-top:2px}.cr.sub{padding-left:22px}.cr.sub .nm{font-size:13px}
+.pct{font-weight:800;font-size:13px}.pct.ok{color:var(--ok)}.pct.wa{color:var(--wa)}.pct.ba{color:var(--ba)}
+.al{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.al span{font-size:11px;font-weight:700;padding:5px 8px;border-radius:8px}
+.al .wa{background:#3a2a06;color:var(--wa)}.al .ba{background:#3b0d0d;color:#ff8a8a}
+#toast{position:fixed;left:50%;bottom:calc(20px + var(--sb));transform:translate(-50%,180%);background:#1f2937;border:1px solid var(--ln);padding:12px 16px;border-radius:12px;font-weight:700;font-size:14px;width:max-content;max-width:92vw;transition:transform .25s;z-index:50;text-align:center}
+#toast.show{transform:translate(-50%,0)}#toast.wa{background:#3a2a06;border-color:var(--wa)}#toast.ba{background:#3b0d0d;border-color:var(--ba)}#toast.ok{background:#0d2b1b;border-color:var(--ok)}
+.micbig{width:110px;height:110px;border-radius:50%;margin:8px auto;display:grid;place-items:center;font-size:44px;background:var(--c2);border:2px solid var(--ln)}
+.micbig.rec{background:#7f1d1d;border-color:var(--ba);animation:pul 1.2s infinite}
+@keyframes pul{50%{box-shadow:0 0 0 14px rgba(239,68,68,.18)}}
+.prop{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:13px;margin:0}.prop dt{color:var(--mu)}.prop dd{margin:0;font-weight:700}.prop .falta{color:var(--wa)}
+.hint{font-size:11px;color:var(--mu);text-align:center;margin:8px 0}
+.mes{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.mes::-webkit-scrollbar{display:none}.mes .chip{white-space:nowrap;flex:none}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--c1);margin-top:10px;font-weight:700;font-size:14px}
+.sw input{width:24px;height:24px;accent-color:var(--wa)}
+.banner{background:#14213a;border:1px solid #2c3f66;border-radius:12px;padding:10px;font-size:12px;margin:10px 0;line-height:1.4}
+.req::after{content:' *';color:var(--wa)}
+.sel{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid var(--ac);border-radius:12px;background:#0f1a30;font-weight:700}
+.tp{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln)}.tp span{flex:1;font-size:13px;font-weight:700}.tp input{width:44%;text-align:right;padding:9px 10px}
+.mt{margin-top:12px}
+@media (max-height:640px){.btn.mic{min-height:60px;font-size:18px}.btn{min-height:46px}.big{font-size:24px}.card{padding:10px;margin:8px 0}.micbig{width:82px;height:82px;font-size:34px}.monto{font-size:26px;padding:8px}.cc{min-height:50px}}
+</style>
+</head>
+<body>
+<header class="top" id="hdr"></header>
+<main class="wrap" id="v"></main>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ====== CONFIGURACIÓN ====== */
+const CONFIG_API = ''; // URL del Apps Script (/exec). Si queda vacío, se pide al entrar.
+const VERSION = '1.1';
+
+/* ====== CATEGORÍAS ====== */
+const CATS=[
+ {n:'VIVIENDA',i:'🏠',s:['DIVIDENDO / ARRIENDO','GASTOS COMUNES','CONTRIBUCIONES','OTROS']},
+ {n:'SERVICIOS BÁSICOS',i:'💡',s:['LUZ','AGUA','GAS','OTROS']},
+ {n:'CALEFACCIÓN',i:'🔥',s:['LEÑA','PELLET','PARAFINA','OTROS']},
+ {n:'TELECOMUNICACIONES',i:'📶',s:['INTERNET','CELULARES','OTROS']},
+ {n:'SUSCRIPCIONES',i:'🔁',s:['STREAMING','MÚSICA','APPS / SOFTWARE','GIMNASIO','DIARIOS / REVISTAS','OTROS']},
+ {n:'SUPERMERCADO',i:'🛒',s:['SUPERMERCADO','FERIA / VERDURAS','CARNICERÍA','PANADERÍA','OTROS']},
+ {n:'TRANSPORTE',i:'🚗',s:['BENCINA','TAG / PEAJES','MANTENCIÓN','SEGURO','PERMISO CIRCULACIÓN','ESTACIONAMIENTO','OTROS']},
+ {n:'SALUD',i:'🩺',s:['ISAPRE / FONASA','FARMACIA','CONSULTAS','EXÁMENES','DENTAL','OTROS']},
+ {n:'EDUCACIÓN',i:'🎒',s:['COLEGIO','MATERIALES','ACTIVIDADES','UNIFORMES','OTROS']},
+ {n:'HOGAR Y MANTENCIÓN',i:'🛠️',s:['REPARACIONES','ASEO','ASESORA DEL HOGAR','JARDÍN','ARTÍCULOS HOGAR','OTROS']},
+ {n:'SEGUROS Y CRÉDITOS',i:'🏦',s:['SEGUROS','CRÉDITOS','TARJETAS','OTROS']},
+ {n:'SALIDAS Y ENTRETENCIÓN',i:'🍽️',s:['RESTAURANTES','DELIVERY','PANORAMAS','OTROS']},
+ {n:'VACACIONES',i:'🏖️',s:['PASAJES','ALOJAMIENTO','OTROS']},
+ {n:'REGALOS Y CELEBRACIONES',i:'🎁',s:['CUMPLEAÑOS','NAVIDAD','OTROS']},
+ {n:'GASTOS PERSONALES',i:'👤',s:['ROPA','OCIO','CUIDADO PERSONAL','OTROS'],p:1}
+];
+const PERS=['MAMÁ','PAPÁ','VALENTÍN'];
+const PCAT='GASTOS PERSONALES';
+
+/* Palabras clave del dictado (sin tildes, minúsculas). Gana la coincidencia más larga. */
+const KW=[
+ ['VIVIENDA','DIVIDENDO / ARRIENDO','dividendo|arriendo|hipotecario|credito hipotecario'],
+ ['VIVIENDA','GASTOS COMUNES','gastos comunes|gasto comun'],
+ ['VIVIENDA','CONTRIBUCIONES','contribuciones|contribucion'],
+ ['SERVICIOS BÁSICOS','LUZ','luz|electricidad|cge|frontel|enel|cuenta de la luz'],
+ ['SERVICIOS BÁSICOS','AGUA','agua|aguas araucania|cuenta del agua'],
+ ['SERVICIOS BÁSICOS','GAS','gas|abastible|lipigas|gasco|balon de gas|cilindro'],
+ ['CALEFACCIÓN','LEÑA','lena|metro de lena|metros de lena'],
+ ['CALEFACCIÓN','PELLET','pellet|pelet'],
+ ['CALEFACCIÓN','PARAFINA','parafina|kerosene'],
+ ['CALEFACCIÓN','OTROS','calefaccion|estufa'],
+ ['TELECOMUNICACIONES','INTERNET','internet|wifi|fibra|fibra optica'],
+ ['TELECOMUNICACIONES','CELULARES','celular|plan celular|recarga|telefono'],
+ ['SUSCRIPCIONES','STREAMING','netflix|disney|disney plus|hbo|prime video|amazon prime|youtube premium|apple tv|streaming|paramount|star plus|crunchyroll'],
+ ['SUSCRIPCIONES','MÚSICA','spotify|apple music|youtube music|deezer|tidal'],
+ ['SUSCRIPCIONES','APPS / SOFTWARE','icloud|google one|chatgpt|claude|microsoft 365|office 365|adobe|dropbox|app|aplicacion|antivirus'],
+ ['SUSCRIPCIONES','GIMNASIO','gimnasio|gym|smartfit|smart fit|pacific fitness|energy'],
+ ['SUSCRIPCIONES','DIARIOS / REVISTAS','diario|revista|el mercurio|la tercera|el austral'],
+ ['SUSCRIPCIONES','OTROS','~suscripcion|~membresia'],
+ ['TELECOMUNICACIONES','OTROS','vtr|movistar|entel|wom|claro|mundo pacifico'],
+ ['SUPERMERCADO','SUPERMERCADO','supermercado|super|lider|jumbo|unimarc|santa isabel|tottus|acuenta|almacen|mercaderia|compras del mes|minimarket'],
+ ['SUPERMERCADO','FERIA / VERDURAS','feria|verdura|fruta|verduleria'],
+ ['SUPERMERCADO','CARNICERÍA','carniceria|carne|pollo|asado'],
+ ['SUPERMERCADO','PANADERÍA','pan|panaderia|amasanderia|hallulla|marraqueta'],
+ ['TRANSPORTE','BENCINA','bencina|combustible|gasolina|petroleo|diesel|copec|shell|aramco|petrobras|cargue bencina|estanque'],
+ ['TRANSPORTE','TAG / PEAJES','tag|peaje|autopista'],
+ ['TRANSPORTE','MANTENCIÓN','mantencion|mecanico|neumatico|taller|revision tecnica|cambio de aceite|lavado del auto|lavado de auto|repuesto'],
+ ['TRANSPORTE','SEGURO','seguro del auto|seguro auto|seguro automotriz|soap'],
+ ['TRANSPORTE','PERMISO CIRCULACIÓN','permiso de circulacion|permiso circulacion'],
+ ['TRANSPORTE','ESTACIONAMIENTO','estacionamiento|parking|parquimetro'],
+ ['TRANSPORTE','OTROS','uber|didi|cabify|taxi|colectivo|micro|bus|transporte'],
+ ['SALUD','ISAPRE / FONASA','isapre|fonasa|plan de salud'],
+ ['SALUD','FARMACIA','farmacia|remedio|medicamento|cruz verde|salcobrand|ahumada|dr simi|doctor simi'],
+ ['SALUD','CONSULTAS','consulta|medico|doctor|doctora|pediatra|kinesiologo|psicologo|psicologa|bono'],
+ ['SALUD','EXÁMENES','examen|examenes|laboratorio|radiografia|ecografia'],
+ ['SALUD','DENTAL','dentista|dental|ortodoncia|frenillos'],
+ ['EDUCACIÓN','COLEGIO','colegio|mensualidad|colegiatura|matricula|escolaridad'],
+ ['EDUCACIÓN','MATERIALES','materiales|utiles|utiles escolares|cuaderno|libreria|lista de utiles'],
+ ['EDUCACIÓN','ACTIVIDADES','clase|academia|extraprogramatica|natacion|escuela de futbol|taller del colegio'],
+ ['EDUCACIÓN','UNIFORMES','uniforme|buzo del colegio'],
+ ['HOGAR Y MANTENCIÓN','REPARACIONES','reparacion|gasfiter|electricista|maestro|arreglo|ferreteria|sodimac|easy|construmart'],
+ ['HOGAR Y MANTENCIÓN','ASEO','aseo|detergente|limpieza|cloro|confort|lavaloza|papel higienico'],
+ ['HOGAR Y MANTENCIÓN','ASESORA DEL HOGAR','nana|asesora|asesora del hogar'],
+ ['HOGAR Y MANTENCIÓN','JARDÍN','jardin|jardinero|planta|pasto'],
+ ['HOGAR Y MANTENCIÓN','ARTÍCULOS HOGAR','sabana|toalla|loza|electrodomestico|mueble|articulos del hogar|ollas'],
+ ['SEGUROS Y CRÉDITOS','SEGUROS','seguro|poliza'],
+ ['SEGUROS Y CRÉDITOS','CRÉDITOS','credito|cuota del credito|prestamo|avance'],
+ ['SEGUROS Y CRÉDITOS','TARJETAS','tarjeta|tarjeta de credito'],
+ ['SALIDAS Y ENTRETENCIÓN','RESTAURANTES','restaurant|restaurante|almuerzo|cena|cafe|cafeteria|sushi|pizza|completo|bar|once afuera|comida'],
+ ['SALIDAS Y ENTRETENCIÓN','DELIVERY','delivery|rappi|pedidos ya|pedidosya|uber eats|a domicilio'],
+ ['SALIDAS Y ENTRETENCIÓN','PANORAMAS','cine|panorama|entrada|concierto|teatro|parque|paseo'],
+ ['VACACIONES','PASAJES','pasaje|avion|vuelo|latam|sky|jetsmart'],
+ ['VACACIONES','ALOJAMIENTO','hotel|cabana|airbnb|alojamiento|hostal'],
+ ['VACACIONES','OTROS','vacaciones|viaje'],
+ ['REGALOS Y CELEBRACIONES','CUMPLEAÑOS','cumpleanos|cumple'],
+ ['REGALOS Y CELEBRACIONES','NAVIDAD','navidad|pascua|viejito pascuero'],
+ ['REGALOS Y CELEBRACIONES','OTROS','regalo|aniversario|baby shower|matrimonio|celebracion'],
+ [PCAT,'ROPA','ropa|polera|poleron|pantalon|zapatilla|zapato|chaqueta|parka|vestido|calcetin|jeans|falda|blusa|camisa|buzo'],
+ [PCAT,'OCIO','videojuego|juego|juguete|libro|play|nintendo|hobby|lego'],
+ [PCAT,'CUIDADO PERSONAL','peluqueria|corte de pelo|manicure|perfume|maquillaje|barberia|crema|depilacion']
+];
+
+/* ====== UTILIDADES ====== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const up=s=>String(s==null?'':s).toUpperCase().replace(/\s+/g,' ').trim();
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const fmt=n=>'$'+Math.round(+n||0).toLocaleString('es-CL');
+const MESES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const hoy=()=>iso(new Date());
+const ymNow=()=>hoy().slice(0,7);
+function ymAdd(ym,k){let[y,m]=ym.split('-').map(Number);m+=k;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+String(m).padStart(2,'0')}
+const ymName=ym=>MESES[+ym.slice(5,7)-1]+' '+ym.slice(0,4);
+const fCorta=f=>{const p=String(f).split('-');return p.length<3?f:(+p[2])+' '+MESES[+p[1]-1].slice(0,3)};
+const uid=()=>(Date.now().toString(36)+Math.random().toString(36).slice(2,7)).toUpperCase();
+const byNew=(a,b)=>String(b.fecha).localeCompare(String(a.fecha))||String(b.ts||'').localeCompare(String(a.ts||''));
+const LS={get(k,d){try{const v=localStorage.getItem('casa_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('casa_'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ====== ESTADO ====== */
+const S={gastos:LS.get('gastos',[]),topes:LS.get('topes',{}),cola:LS.get('cola',[]),yo:LS.get('yo',''),api:LS.get('api',''),clave:LS.get('clave',''),net:''};
+const apiUrl=()=>CONFIG_API||S.api;
+function guardarLocal(){LS.set('gastos',S.gastos);LS.set('topes',S.topes);LS.set('cola',S.cola)}
+
+/* ====== BACKEND ====== */
+async function api(action,data){
+ if(!apiUrl())throw new Error('SIN URL DE PLANILLA');
+ const r=await fetch(apiUrl(),{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},data||{},{action,clave:S.clave}))});
+ let j;try{j=await r.json()}catch(e){throw new Error('RESPUESTA INVÁLIDA DE LA PLANILLA')}
+ if(!j.ok){const er=new Error(up(j.error||'ERROR'));er.srv=1;throw er}
+ return j;
+}
+function encolar(op){
+ if(op.op==='update'){const a=S.cola.find(o=>o.op==='add'&&o.gasto.id===op.gasto.id);if(a){a.gasto=op.gasto;guardarLocal();return}}
+ if(op.op==='delete'){const had=S.cola.some(o=>o.op==='add'&&o.gasto&&o.gasto.id===op.id);S.cola=S.cola.filter(o=>!(o.gasto&&o.gasto.id===op.id));if(had){guardarLocal();return}}
+ if(op.op==='topes')S.cola=S.cola.filter(o=>o.op!=='topes');
+ S.cola.push(op);guardarLocal();
+}
+let syncing=false;
+async function sync(){
+ if(syncing||!apiUrl()||!S.clave)return;
+ syncing=true;setNet(S.cola.length?'wa':'');
+ try{
+  while(S.cola.length){const op=S.cola[0];await api(op.op,op);S.cola.shift();guardarLocal()}
+  const j=await api('list',{desde:ymAdd(ymNow(),-12)+'-01'});
+  S.gastos=(j.gastos||[]).map(g=>Object.assign(g,{monto:+g.monto||0,extra:g.extra===true||g.extra==='SI'}));
+  S.topes=j.topes||{};guardarLocal();setNet('ok');
+  const v=cur().v;if(v!=='form'&&v!=='dict'&&v!=='topes'&&v!=='aj')render();
+ }catch(e){
+  setNet(S.cola.length?'wa':'ba');
+  if(e.srv&&/CLAVE/.test(e.message)){toast('CLAVE INCORRECTA — REVISA AJUSTES','ba',4000)}
+ }finally{syncing=false;setNet(S.net)}
+}
+function setNet(c){S.net=c;const d=$('#dot');if(d){d.className='dot '+(S.cola.length&&c!=='ba'?'wa':c)}}
+
+/* ====== PRESUPUESTO ====== */
+const catOf=n=>CATS.find(c=>c.n===n);
+const gastosMes=ym=>S.gastos.filter(g=>String(g.fecha).slice(0,7)===ym);
+const suma=a=>a.reduce((s,g)=>s+(+g.monto||0),0);
+const gastado=(ym,cat,per)=>suma(gastosMes(ym).filter(g=>g.cat===cat&&(!per||g.persona===per)));
+function tope(cat,per){
+ if(per)return +S.topes[cat+'|'+per]||0;
+ if(cat===PCAT){const s=PERS.reduce((a,p)=>a+(+S.topes[PCAT+'|'+p]||0),0);return s||+S.topes[PCAT]||0}
+ return +S.topes[cat]||0;
+}
+const topeTotal=()=>CATS.reduce((a,c)=>a+tope(c.n),0);
+const nivel=(g,t)=>!t?'':g>t?'ba':g/t>=.8?'wa':'ok';
+function alertaDe(g){
+ const ym=String(g.fecha).slice(0,7),chk=[[g.cat,null,g.cat]];
+ if(g.cat===PCAT&&g.persona)chk.unshift([g.cat,g.persona,'PERSONAL '+g.persona]);
+ for(const[c,p,name]of chk){const t=tope(c,p);if(!t)continue;const gg=gastado(ym,c,p),pc=Math.round(gg/t*100);
+  if(gg>t)return['⛔ '+name+' EXCEDIDO EN '+fmt(gg-t)+' ('+pc+'%)','ba'];
+  if(pc>=80)return['⚠ '+name+' AL '+pc+'% · QUEDAN '+fmt(t-gg),'wa']}
+ return['✔ GASTO GUARDADO','ok'];
+}
+
+/* ====== INTERPRETACIÓN DEL DICTADO (REGLAS LOCALES) ====== */
+const N1={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintiuna:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,doscientas:200,trescientos:300,trescientas:300,cuatrocientos:400,cuatrocientas:400,quinientos:500,quinientas:500,seiscientos:600,seiscientas:600,setecientos:700,setecientas:700,ochocientos:800,ochocientas:800,novecientos:900,novecientas:900};
+const MIL=/^(mil|luca|lucas)$/, MILL=/^(millon|millones|palo|palos)$/;
+function numTok(t){
+ t=String(t).replace(/^\$/,'');
+ let m;
+ if(/^\d{1,3}([.,]\d{3})+$/.test(t))return +t.replace(/[.,]/g,'');
+ if(/^\d+[.,]\d{1,2}$/.test(t))return parseFloat(t.replace(',','.'));
+ if(/^\d+$/.test(t))return +t;
+ if((m=t.match(/^(\d+)(k|mil|lucas?)$/)))return +m[1]*1000;
+ return null;
+}
+const isNum=t=>numTok(t)!=null||N1[t]!=null;
+function montos(toks){
+ const res=[];let i=0;
+ while(i<toks.length){
+  const t0=toks[i].n;
+  if(!(isNum(t0)||MIL.test(t0))){i++;continue}
+  let total=0,cur=0,j=i,used=[],lastDig=false;
+  while(j<toks.length){
+   const t=toks[j].n;let v=numTok(t);
+   if(v!=null){if(lastDig&&cur)break;cur+=v;lastDig=true;used.push(j);j++;continue}
+   if(N1[t]!=null){cur+=N1[t];lastDig=false;used.push(j);j++;continue}
+   if(MIL.test(t)){total+=(cur||1)*1000;cur=0;lastDig=false;used.push(j);j++;continue}
+   if(MILL.test(t)){total=(total+(cur||1))*1e6;cur=0;lastDig=false;used.push(j);j++;continue}
+   if(t==='y'&&used.length&&j+1<toks.length&&N1[toks[j+1].n]!=null){used.push(j);j++;continue}
+   if(t==='$'){used.push(j);j++;continue}
+   break;
+  }
+  if(used.length)res.push({val:Math.round(total+cur),used});
+  i=j>i?j:i+1;
+ }
+ return res;
+}
+/* Palabras con ~ son genéricas: solo ganan si no hay otra coincidencia */
+const KWR=[];KW.forEach(([c,s,ks])=>ks.split('|').forEach(k=>{const g=k[0]==='~',w=g?k.slice(1):k;KWR.push({c,s,k:w,len:g?0:w.length,re:new RegExp('(^| )'+w+'(s|es)?( |$)')})}));
+function matchCat(nt){let b=null;for(const r of KWR)if(r.re.test(nt)&&(!b||r.len>b.len))b=r;return b}
+function matchPers(nt){
+ if(/(^| )(mama|mami|mamita)( |$)/.test(nt))return 'MAMÁ';
+ if(/(^| )(papa|papi|papito)( |$)/.test(nt))return 'PAPÁ';
+ if(/(^| )(valentin|valen|mi hijo|el nino)( |$)/.test(nt))return 'VALENTÍN';
+ return '';
+}
+const DIAS=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+function matchFecha(nt){
+ const d=new Date();
+ if(/(^| )(anteayer|antier|antes de ayer)( |$)/.test(nt))d.setDate(d.getDate()-2);
+ else if(/(^| )ayer( |$)/.test(nt))d.setDate(d.getDate()-1);
+ else for(let k=0;k<7;k++)if(new RegExp('(^| )'+DIAS[k]+'( |$)').test(nt)){let df=(d.getDay()-k+7)%7;if(!df)df=7;d.setDate(d.getDate()-df);break}
+ return iso(d);
+}
+const STOP=new Set('gaste gastamos gasto gaste pague pagamos pago compre compramos compro cargue cargamos eche echamos fui fuimos hice hicimos tuve tuvimos hubo me nos se le les lo la el los las un una unos unas en de del al a por para y con que hoy ayer es fue son fueron total monto valor mas o sea eh bueno ya esto este esta eso aproximadamente como cerca pesos peso son'.split(' '));
+const STOPEND=new Set('de del en a al por para y con el la los las un una unos unas que pesos peso son fue'.split(' '));
+const PRE=new Set('de por a en unos unas como aprox aproximadamente son fueron costo salio valio vale total'.split(' '));
+const DATEW=new Set(['hoy','ayer','anteayer','antier'].concat(DIAS));
+function interpretar(txt){
+ const raw=String(txt||'').trim().split(/\s+/).filter(Boolean);
+ const toks=raw.map(w=>({o:w.replace(/^[¡¿"'(]+/,'').replace(/[.,;:!?"')]+$/,''),n:norm(w).replace(/^[¡¿"'(]+/,'').replace(/[;:!?"')]+$/,'').replace(/[.,]$/,'')}));
+ const nt=toks.map(t=>t.n.replace(/[^a-z0-9]/g,'')).filter(Boolean).join(' ');
+ const ms=montos(toks).sort((a,b)=>b.val-a.val),best=ms[0];
+ const cm=matchCat(nt);
+ let per=matchPers(nt),cat=cm?cm.c:'',sub=cm?cm.s:'';
+ if(per&&!cat){cat=PCAT;sub='OTROS'}
+ if(cat===PCAT&&!per)per=PERS.includes(S.yo)?S.yo:'';
+ const extra=/(^| )(extraordinario|imprevisto|urgencia|urgente|emergencia|inesperado)( |$)/.test(nt);
+ const drop=new Set();
+ if(best){best.used.forEach(i=>drop.add(i));const f=Math.min(...best.used),l=Math.max(...best.used);
+  if(f>0&&PRE.has(toks[f-1].n))drop.add(f-1);
+  if(l+1<toks.length&&/^(pesos?|\$|lucas?)$/.test(toks[l+1].n))drop.add(l+1)}
+ toks.forEach((t,i)=>{const n=t.n.replace(/[^a-z]/g,'');if(DATEW.has(n)||/^(extraordinario|imprevisto|pesos?)$/.test(n))drop.add(i)});
+ const w=toks.filter((t,i)=>!drop.has(i)&&t.o);
+ while(w.length&&STOP.has(w[0].n.replace(/[^a-z]/g,'')))w.shift();
+ while(w.length&&STOPEND.has(w[w.length-1].n.replace(/[^a-z]/g,'')))w.pop();
+ let detalle=up(w.map(t=>t.o).join(' ')).slice(0,80);
+ return{monto:best?best.val:0,cat,sub,persona:cat===PCAT?per:'',fecha:matchFecha(nt),extra,detalle};
+}
+
+/* ====== NAVEGACIÓN ====== */
+let stack=[{v:'home',p:{}}];
+const cur=()=>stack[stack.length-1];
+function go(v,p){stack.push({v,p:p||{}});history.pushState({d:stack.length-1},'');render();window.scrollTo(0,0)}
+function replaceView(v,p){stack[stack.length-1]={v,p:p||{}};render();window.scrollTo(0,0)}
+function back(){if(stack.length>1)history.back()}
+function goHome(){const n=stack.length-1;if(n>0)history.go(-n);else render()}
+window.addEventListener('popstate',e=>{const d=(e.state&&e.state.d)||0;stack=stack.slice(0,d+1);if(!stack.length)stack=[{v:'home',p:{}}];render()});
+
+/* ====== VISTAS ====== */
+let tt;function toast(m,c,ms){const t=$('#toast');t.textContent=m;t.className='show '+(c||'ok');clearTimeout(tt);tt=setTimeout(()=>{t.className=c||'ok'},ms||3200);if((c==='wa'||c==='ba')&&navigator.vibrate)try{navigator.vibrate(c==='ba'?[80,60,80]:60)}catch(e){}}
+function itemsHtml(a){
+ const pend=new Set(S.cola.filter(o=>o.gasto).map(o=>o.gasto.id));
+ return a.map(g=>`<div class="it" data-act="edit" data-id="${esc(g.id)}"><div><b>${esc(g.detalle||g.sub||g.cat)}</b><small>${esc(fCorta(g.fecha))} · ${esc(g.cat)}${g.sub?' › '+esc(g.sub):''}${g.persona?' · '+esc(g.persona):''}${g.por?' · POR '+esc(g.por):''}</small></div><div class="m">${g.extra?'⚡ ':''}${fmt(g.monto)}${pend.has(g.id)?' ⏳':''}</div></div>`).join('');
+}
+function rowH(name,g,t,attrs,cls){
+ const n=nivel(g,t);
+ return `<div class="cr ${cls||''}" ${attrs} style="${!g&&!t?'opacity:.45':''}"><div class="row"><span class="nm">${esc(name)}</span><span class="pct ${n}">${t?Math.round(g/t*100)+'%':''}</span></div><div class="row vv"><span>${fmt(g)}${t?' DE '+fmt(t):''}</span><span>${t?(g<=t?'QUEDAN '+fmt(t-g):'EXCEDIDO '+fmt(g-t)):'SIN TOPE'}</span></div>${t?`<div class="bar"><i class="${n}" style="width:${Math.min(100,g/t*100)}%"></i></div>`:''}</div>`;
+}
+function alertas(ym){
+ const a=[];
+ CATS.forEach(c=>{(c.p?PERS.map(p=>[c.n,p]):[[c.n,null]]).forEach(([cn,p])=>{const t=tope(cn,p);if(!t)return;const g=gastado(ym,cn,p),n=nivel(g,t);if(n==='wa'||n==='ba')a.push({n:p||cn,c:n,pc:Math.round(g/t*100)})})});
+ return a.sort((x,y)=>y.pc-x.pc);
+}
+function vOnboard(){
+ return `<div class="banner">BIENVENIDO. CONFIGURA ESTE TELÉFONO UNA SOLA VEZ.</div>
+ <div class="card"><div class="lbl">¿QUIÉN USA ESTE TELÉFONO?</div><div class="chips">${PERS.map(p=>`<button class="chip ${S.yo===p?'on':''}" data-act="yo" data-v="${p}">${p}</button>`).join('')}</div></div>
+ ${CONFIG_API?'':`<div class="card"><div class="lbl">URL DE LA PLANILLA (APPS SCRIPT)</div><input class="in nocase" id="obApi" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(S.api)}" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url"></div>`}
+ <div class="card"><div class="lbl">CLAVE FAMILIAR</div><input class="in" id="obKey" type="password" value="${esc(S.clave)}" autocomplete="off" autocapitalize="characters"></div>
+ <button class="btn pri" data-act="obOk">ENTRAR</button>`;
+}
+function vHome(){
+ if(!S.yo||!S.clave||!apiUrl())return vOnboard();
+ const ym=ymNow(),gm=gastosMes(ym),tot=suma(gm),tp=topeTotal(),nv=nivel(tot,tp),ext=suma(gm.filter(g=>g.extra)),al=alertas(ym);
+ return `<div class="card" data-act="res">
+  <div class="lbl">GASTADO EN ${MESES[+ym.slice(5)-1]}</div>
+  <div class="row"><div class="big">${fmt(tot)}</div><div class="pct ${nv}">${tp?Math.round(tot/tp*100)+'%':''}</div></div>
+  ${tp?`<div class="bar"><i class="${nv}" style="width:${Math.min(100,tot/tp*100)}%"></i></div><div class="row" style="margin-top:6px;font-size:12px;color:var(--mu)"><span>TOPE ${fmt(tp)}</span><span>${tot<=tp?'DISPONIBLE '+fmt(tp-tot):'EXCEDIDO '+fmt(tot-tp)}</span></div>`:`<div style="font-size:12px;color:var(--wa);margin-top:4px">SIN TOPES DEFINIDOS · TOCA PARA CONFIGURAR</div>`}
+  ${ext?`<div style="font-size:12px;color:var(--mu);margin-top:4px">⚡ EXTRAORDINARIOS: ${fmt(ext)}</div>`:''}
+  ${al.length?`<div class="al">${al.slice(0,6).map(a=>`<span class="${a.c}">${a.c==='ba'?'⛔':'⚠'} ${esc(a.n)} ${a.pc}%</span>`).join('')}</div>`:''}
+ </div>
+ <button class="btn mic" data-act="dict">🎤 DICTAR GASTO</button>
+ <div class="g2" style="margin-top:10px"><button class="btn pri" data-act="new">✚ NUEVO</button><button class="btn" data-act="res">📊 RESUMEN</button></div>
+ <div class="card"><div class="row"><div class="lbl" style="margin:0">ÚLTIMOS GASTOS</div><button class="chip" data-act="todos">VER TODOS</button></div>${itemsHtml(S.gastos.slice().sort(byNew).slice(0,6))||'<div class="hint">AÚN NO HAY GASTOS</div>'}</div>
+ <div class="hint">TECLADO FÍSICO: D DICTAR · N NUEVO · R RESUMEN · T TODOS</div>`;
+}
+function nuevoF(o){return Object.assign({monto:0,fecha:hoy(),cat:'',sub:'',persona:'',detalle:'',extra:false},o||{})}
+function vForm(p){
+ const F=p.f,c=catOf(F.cat),req=F.cat===PCAT||F.extra;
+ const catBlock=c&&!p.showCats
+  ?`<div class="sel" data-act="fShowCats"><span>${c.i} ${esc(c.n)}</span><span style="font-size:12px;color:var(--ac)">CAMBIAR</span></div>`
+  :`<div class="cg">${CATS.map(k=>`<button class="cc ${F.cat===k.n?'on':''}" data-act="fCat" data-v="${esc(k.n)}"><span>${k.i}</span>${esc(k.n)}</button>`).join('')}</div>`;
+ return `${F.dict?`<div class="banner">🎤 “${esc(F.dict)}”<br><b>PROPUESTA AUTOMÁTICA · REVISA Y GUARDA</b></div>`:''}
+ <input class="in monto" id="fMonto" inputmode="numeric" placeholder="$0" value="${F.monto?fmt(F.monto):''}" autocomplete="off" enterkeyhint="next">
+ <div id="fBud" class="hint" style="min-height:14px"></div>
+ <div class="lbl">CATEGORÍA</div>${catBlock}
+ ${c&&c.p?`<div class="lbl mt req">PERSONA</div><div class="chips">${PERS.map(x=>`<button class="chip ${F.persona===x?'on':''}" data-act="fPer" data-v="${x}">${x}</button>`).join('')}</div>`:''}
+ ${c?`<div class="lbl mt">SUBCATEGORÍA</div><div class="chips">${c.s.map(x=>`<button class="chip ${F.sub===x?'on':''}" data-act="fSub" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
+ <div class="lbl mt ${req?'req':''}">DETALLE</div>
+ <input class="in" id="fDet" value="${esc(F.detalle)}" placeholder="${F.cat===PCAT?'EJ: ZAPATILLAS DE FÚTBOL':'BREVE DESCRIPCIÓN'}" maxlength="120" autocomplete="off" autocapitalize="characters" enterkeyhint="done">
+ <div class="lbl mt">FECHA</div>
+ <div class="row"><div class="chips"><button class="chip ${F.fecha===hoy()?'on':''}" data-act="fHoy">HOY</button><button class="chip ${F.fecha===iso(new Date(Date.now()-864e5))?'on':''}" data-act="fAyer">AYER</button></div><input type="date" class="in" id="fFecha" value="${esc(F.fecha)}" style="width:auto;flex:1;padding:8px 10px;max-width:170px"></div>
+ <label class="sw"><span>⚡ GASTO EXTRAORDINARIO</span><input type="checkbox" id="fExt" ${F.extra?'checked':''}></label>
+ <div class="sticky">${F.edit?`<div class="g2"><button class="btn dan" data-act="fDel">🗑 ELIMINAR</button><button class="btn pri" data-act="fSave">✔ GUARDAR</button></div>`:`<button class="btn pri" data-act="fSave">✔ GUARDAR GASTO</button>`}</div>`;
+}
+function updBud(){
+ const p=cur().p,F=p&&p.f,el=$('#fBud');if(!F||!el)return;
+ if(!F.cat){el.textContent='';return}
+ const per=F.cat===PCAT?F.persona:null,ym=String(F.fecha||hoy()).slice(0,7),t=tope(F.cat,per);
+ let g=gastado(ym,F.cat,per);
+ if(F.edit){const o=S.gastos.find(x=>x.id===F.id);if(o&&o.cat===F.cat&&(!per||o.persona===per)&&String(o.fecha).slice(0,7)===ym)g-=+o.monto||0}
+ const tot=g+(+F.monto||0),name=per?'PERSONAL '+per:F.cat;
+ if(!t){el.textContent=name+': '+fmt(tot)+' ESTE MES (SIN TOPE)';el.style.color='var(--mu)';return}
+ const pc=Math.round(tot/t*100),n=nivel(tot,t);
+ el.textContent=name+': '+fmt(tot)+' DE '+fmt(t)+' ('+pc+'%)'+(tot>t?' · SE EXCEDE':'');
+ el.style.color=n==='ba'?'var(--ba)':n==='wa'?'var(--wa)':'var(--ok)';
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function vDict(p){
+ return `<div class="micbig" data-act="mic" id="micB">🎤</div>
+ <div class="hint" id="dSt" style="font-size:12px">${SR?'TOCA EL MICRÓFONO Y CUENTA EL GASTO':'TOCA EL CUADRO Y USA EL 🎤 DEL TECLADO PARA DICTAR'}</div>
+ <textarea class="in" id="dTxt" rows="3" placeholder="EJ: GASTÉ 25 MIL EN BENCINA PARA EL AUTO" autocapitalize="characters" enterkeyhint="done">${esc(p.txt||'')}</textarea>
+ <div class="card" id="dProp"></div>
+ <div class="sticky g2"><button class="btn" data-act="dEdit">✎ REVISAR</button><button class="btn pri" data-act="dSave">✔ GUARDAR</button></div>`;
+}
+function updProp(){
+ const el=$('#dProp'),t=$('#dTxt');if(!el||!t)return;
+ const txt=t.value.trim();cur().p.txt=txt;
+ if(!txt){el.innerHTML='<div class="hint" style="margin:0">EJEMPLOS: “PAGUÉ LA LUZ 32 MIL” · “ZAPATILLAS PARA VALENTÍN 45 MIL” · “AYER SUPERMERCADO EN EL LÍDER 87.500”</div>';return}
+ const r=interpretar(txt),F=(v,ok)=>`<dd class="${ok?'':'falta'}">${esc(v)}</dd>`;
+ el.innerHTML=`<div class="lbl">PROPUESTA</div><dl class="prop">
+  <dt>MONTO</dt>${F(r.monto?fmt(r.monto):'FALTA',r.monto)}
+  <dt>CATEGORÍA</dt>${F(r.cat?r.cat+' › '+r.sub:'NO DETECTADA',r.cat)}
+  ${r.cat===PCAT?`<dt>PERSONA</dt>${F(r.persona||'FALTA',r.persona)}`:''}
+  <dt>DETALLE</dt>${F(r.detalle||'—',r.detalle||r.cat!==PCAT)}
+  <dt>FECHA</dt><dd>${esc(fCorta(r.fecha))}${r.fecha===hoy()?' (HOY)':''}</dd>
+  ${r.extra?'<dt>TIPO</dt><dd style="color:var(--wa)">⚡ EXTRAORDINARIO</dd>':''}</dl>`;
+}
+function setRec(on){
+ const b=$('#micB');if(b)b.classList.toggle('rec',on);
+ const st=$('#dSt');if(!st)return;
+ if(on)st.textContent='ESCUCHANDO… HABLA AHORA';
+ else if(/^ESCUCHANDO/.test(st.textContent))st.textContent='LISTO · REVISA LA PROPUESTA O TOCA 🎤 PARA SEGUIR';
+}
+function startRec(){
+ const t=$('#dTxt');if(!t)return;
+ if(!SR){t.focus();return}
+ if(rec){try{rec.stop()}catch(e){}return}
+ const base=t.value.trim();
+ try{rec=new SR()}catch(e){rec=null;t.focus();return}
+ rec.lang='es-CL';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+ rec.onstart=()=>setRec(true);
+ rec.onresult=e=>{let s='';for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;const tx=$('#dTxt');if(!tx)return;tx.value=up((base?base+' ':'')+s);updProp()};
+ rec.onerror=e=>{const st=$('#dSt');if(!st)return;st.textContent=(e.error==='not-allowed'||e.error==='service-not-allowed')?'SIN PERMISO DE MICRÓFONO · USA EL 🎤 DEL TECLADO':e.error==='no-speech'?'NO SE ESCUCHÓ NADA · TOCA 🎤 DE NUEVO':'DICTADO NO DISPONIBLE · USA EL 🎤 DEL TECLADO'};
+ rec.onend=()=>{rec=null;setRec(false)};
+ try{rec.start()}catch(e){rec=null;t.focus()}
+}
+function stopRec(){if(rec){try{rec.abort()}catch(e){}rec=null}}
+function fDesdeDict(){
+ const txt=($('#dTxt')||{}).value||'';const r=interpretar(txt);
+ return nuevoF({monto:r.monto,cat:r.cat,sub:r.sub||(r.cat?'OTROS':''),persona:r.persona,detalle:r.detalle,fecha:r.fecha,extra:r.extra,dict:up(txt)});
+}
+function vRes(p){
+ const ym=p.ym||ymNow(),gm=gastosMes(ym),tot=suma(gm),tp=topeTotal(),ext=suma(gm.filter(g=>g.extra));
+ const meses=[0,1,2,3,4,5,6].map(k=>ymAdd(ymNow(),-k));
+ const rows=CATS.map(c=>{let h=rowH(c.i+' '+c.n,gastado(ym,c.n),tope(c.n),`data-act="cat" data-c="${esc(c.n)}"`);
+  if(c.p)h+=PERS.map(x=>rowH(x,gastado(ym,c.n,x),tope(c.n,x),`data-act="cat" data-c="${esc(c.n)}" data-p="${x}"`,'sub')).join('');return h}).join('');
+ return `<div class="mes">${meses.map(m=>`<button class="chip ${m===ym?'on':''}" data-act="resMes" data-v="${m}">${esc(ymName(m))}</button>`).join('')}</div>
+ <div class="card">${rowH('TOTAL '+ymName(ym),tot,tp,'')}${ext?`<div style="font-size:12px;color:var(--mu);margin-top:6px">⚡ EXTRAORDINARIOS (INCLUIDOS EN EL TOTAL): ${fmt(ext)}</div>`:''}<div style="font-size:12px;color:var(--mu);margin-top:4px">${gm.length} GASTOS REGISTRADOS</div></div>
+ <div class="g2"><button class="btn" data-act="topes">🎯 TOPES</button><button class="btn" data-act="todos">🔎 BUSCAR</button></div>
+ <div class="card">${rows}</div>`;
+}
+function vCat(p){
+ const ym=p.ym||ymNow(),a=gastosMes(ym).filter(g=>g.cat===p.c&&(!p.p||g.persona===p.p)).sort(byNew);
+ const subs={};a.forEach(g=>subs[g.sub||'OTROS']=(subs[g.sub||'OTROS']||0)+(+g.monto||0));
+ return `<div class="card">${rowH((p.p?'PERSONAL '+p.p:p.c)+' · '+ymName(ym),suma(a),tope(p.c,p.p),'')}
+  ${Object.keys(subs).length?`<div class="al">${Object.entries(subs).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<span style="background:var(--c2)">${esc(k)}: ${fmt(v)}</span>`).join('')}</div>`:''}</div>
+ <div class="card">${itemsHtml(a)||'<div class="hint">SIN GASTOS ESTE MES</div>'}</div>
+ <button class="btn pri" data-act="newCat">✚ AGREGAR GASTO AQUÍ</button>`;
+}
+function vTodos(p){
+ return `<input class="in" id="tQ" placeholder="BUSCAR: DETALLE, CATEGORÍA, PERSONA…" value="${esc(p.q||'')}" autocomplete="off" autocapitalize="characters" style="margin-top:8px">
+ <div class="hint" id="tTot"></div><div class="card" id="tL"></div>`;
+}
+function updTodos(){
+ const p=cur().p,q=norm(p.q||'').trim(),el=$('#tL');if(!el)return;
+ const ws=q.split(/\s+/).filter(Boolean);
+ const a=S.gastos.filter(g=>{const h=norm([g.detalle,g.cat,g.sub,g.persona,g.por,g.extra?'extraordinario':'',fCorta(g.fecha),ymName(String(g.fecha).slice(0,7))].join(' '));return ws.every(w=>h.includes(w))}).sort(byNew);
+ $('#tTot').textContent=a.length+' GASTOS · TOTAL '+fmt(suma(a))+(a.length>300?' · MOSTRANDO 300':'');
+ el.innerHTML=itemsHtml(a.slice(0,300))||'<div class="hint">SIN RESULTADOS</div>';
+}
+function vTopes(){
+ const inp=(k,name,sub)=>`<div class="tp ${sub?'sub':''}" style="${sub?'padding-left:22px':''}"><span>${esc(name)}</span><input class="in" inputmode="numeric" data-k="${esc(k)}" value="${S.topes[k]?fmt(S.topes[k]):''}" placeholder="$0"></div>`;
+ return `<div class="banner">TOPE MENSUAL POR CATEGORÍA. LA ALERTA SE ACTIVA AL 80% (⚠) Y AL SUPERARLO (⛔). LOS GASTOS EXTRAORDINARIOS CUENTAN DENTRO DEL TOPE.</div>
+ <div class="card">${CATS.map(c=>c.p?`<div class="tp"><span>${c.i} ${esc(c.n)}</span></div>`+PERS.map(x=>inp(PCAT+'|'+x,x,1)).join(''):inp(c.n,c.i+' '+c.n)).join('')}</div>
+ <div class="sticky"><button class="btn pri" data-act="topesSave">✔ GUARDAR TOPES</button></div>`;
+}
+function vAj(){
+ return `<div class="card"><div class="lbl">¿QUIÉN USA ESTE TELÉFONO?</div><div class="chips">${PERS.map(p=>`<button class="chip ${S.yo===p?'on':''}" data-act="ajYo" data-v="${p}">${p}</button>`).join('')}</div></div>
+ ${CONFIG_API?'':`<div class="card"><div class="lbl">URL DE LA PLANILLA (APPS SCRIPT)</div><input class="in nocase" id="ajApi" value="${esc(S.api)}" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url"></div>`}
+ <div class="card"><div class="lbl">CLAVE FAMILIAR</div><input class="in" id="ajKey" type="password" value="${esc(S.clave)}" autocomplete="off"></div>
+ <button class="btn pri" data-act="ajSave">✔ GUARDAR Y PROBAR</button>
+ <div class="card mt"><div class="row"><span style="font-size:13px;font-weight:700">PENDIENTES DE SUBIR: ${S.cola.length}</span><button class="chip" data-act="sync">⟳ SINCRONIZAR</button></div>
+ <div style="font-size:12px;color:var(--mu);margin-top:6px">LOS GASTOS SE GUARDAN EN EL TELÉFONO Y SE SUBEN A LA PLANILLA APENAS HAY CONEXIÓN.</div></div>
+ <div class="hint">PRESUPUESTO CASA · VERSIÓN ${VERSION}</div>`;
+}
+const TITLES={dict:'DICTAR GASTO',res:'RESUMEN',todos:'BUSCAR GASTOS',topes:'TOPES MENSUALES',aj:'AJUSTES'};
+function render(){
+ const c=cur(),v=c.v,p=c.p;
+ if(v!=='dict')stopRec();
+ let t=TITLES[v]||'';
+ if(v==='home')t='CASA · '+MESES[new Date().getMonth()];
+ if(v==='form')t=p.f.edit?'EDITAR GASTO':'NUEVO GASTO';
+ if(v==='cat')t=p.p?'PERSONAL '+p.p:p.c;
+ $('#hdr').innerHTML=(v==='home'?'':'<button class="ib" data-act="back" aria-label="VOLVER">‹</button>')+`<h1>${esc(t)}</h1><span class="dot" id="dot"></span>`+(v==='home'?'<button class="ib" data-act="aj" aria-label="AJUSTES">⚙</button>':'');
+ setNet(S.net);
+ const V={home:vHome,form:vForm,dict:vDict,res:vRes,cat:vCat,todos:vTodos,topes:vTopes,aj:vAj}[v]||vHome;
+ $('#v').innerHTML=V(p);
+ if(v==='form')updBud();
+ if(v==='dict')updProp();
+ if(v==='todos')updTodos();
+}
+
+/* ====== ACCIONES ====== */
+function abrirDict(){go('dict',{txt:''});if(SR)startRec();else setTimeout(()=>{const t=$('#dTxt');t&&t.focus()},60)}
+function abrirNuevo(o){go('form',{f:nuevoF(o)})}
+function validar(F){
+ if(!(+F.monto>0))return 'FALTA EL MONTO';
+ if(!F.cat)return 'ELIGE UNA CATEGORÍA';
+ if(F.cat===PCAT&&!F.persona)return 'ELIGE LA PERSONA (MAMÁ, PAPÁ O VALENTÍN)';
+ if((F.cat===PCAT||F.extra)&&!up(F.detalle))return 'AGREGA UN DETALLE DEL GASTO';
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(F.fecha||''))return 'FECHA INVÁLIDA';
+ return '';
+}
+function guardarGasto(F){
+ const er=validar(F);if(er){toast(er,'ba');return false}
+ const g={id:F.id||uid(),fecha:F.fecha,cat:F.cat,sub:F.sub||'OTROS',persona:F.cat===PCAT?F.persona:'',detalle:up(F.detalle),monto:Math.round(+F.monto),extra:!!F.extra,por:F.edit?(F.por||S.yo):S.yo,ts:F.edit&&F.ts?F.ts:new Date().toISOString()};
+ if(F.edit){const i=S.gastos.findIndex(x=>x.id===g.id);if(i>=0)S.gastos[i]=g;else S.gastos.push(g);encolar({op:'update',gasto:g})}
+ else{S.gastos.push(g);encolar({op:'add',gasto:g})}
+ guardarLocal();const[m,c]=alertaDe(g);toast(m,c,c==='ok'?2200:4500);sync();goHome();return true;
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');if(!el)return;
+ const a=el.dataset.act,c=cur(),p=c.p,F=p.f;
+ switch(a){
+  case 'back':back();break;
+  case 'aj':go('aj');break;
+  case 'dict':abrirDict();break;
+  case 'new':abrirNuevo();break;
+  case 'res':go('res',{ym:ymNow()});break;
+  case 'todos':go('todos',{q:''});break;
+  case 'topes':go('topes');break;
+  case 'resMes':p.ym=el.dataset.v;render();break;
+  case 'cat':go('cat',{c:el.dataset.c,p:el.dataset.p||'',ym:p.ym||ymNow()});break;
+  case 'newCat':abrirNuevo({cat:p.c,persona:p.p||'',sub:''});break;
+  case 'edit':{const g=S.gastos.find(x=>x.id===el.dataset.id);if(g)go('form',{f:Object.assign({},g,{edit:true})});break}
+  case 'yo':S.yo=el.dataset.v;LS.set('yo',S.yo);render();break;
+  case 'obOk':case 'ajSave':{
+   const ai=$(a==='obOk'?'#obApi':'#ajApi'),ki=$(a==='obOk'?'#obKey':'#ajKey');
+   if(ai)S.api=ai.value.trim();S.clave=up(ki?ki.value:S.clave);
+   if(!S.yo){toast('ELIGE QUIÉN USA ESTE TELÉFONO','ba');break}
+   if(!apiUrl()){toast('FALTA LA URL DE LA PLANILLA','ba');break}
+   if(!S.clave){toast('FALTA LA CLAVE','ba');break}
+   LS.set('api',S.api);LS.set('clave',S.clave);LS.set('yo',S.yo);
+   toast('PROBANDO CONEXIÓN…','ok',8000);
+   api('ping').then(()=>{toast('✔ CONECTADO A LA PLANILLA','ok');sync();if(a==='ajSave')back();else render()})
+    .catch(err=>{if(err.srv){S.clave='';LS.set('clave','');toast(err.message,'ba',4500)}else{toast('SIN CONEXIÓN · SE SINCRONIZARÁ DESPUÉS','wa',4000);if(a==='ajSave')back();else render()}});
+   break}
+  case 'ajYo':S.yo=el.dataset.v;LS.set('yo',S.yo);render();break;
+  case 'sync':sync().then(()=>{if(cur().v==='aj')render();toast(S.cola.length?'QUEDAN PENDIENTES · REVISA CONEXIÓN':'✔ TODO SINCRONIZADO',S.cola.length?'wa':'ok')});break;
+  case 'fShowCats':p.showCats=1;render();break;
+  case 'fCat':if(F.cat!==el.dataset.v){F.cat=el.dataset.v;F.sub='';if(F.cat!==PCAT)F.persona='';else if(!F.persona&&PERS.includes(S.yo))F.persona=S.yo}p.showCats=0;render();break;
+  case 'fSub':F.sub=el.dataset.v;render();break;
+  case 'fPer':F.persona=el.dataset.v;render();break;
+  case 'fHoy':F.fecha=hoy();render();break;
+  case 'fAyer':F.fecha=iso(new Date(Date.now()-864e5));render();break;
+  case 'fSave':guardarGasto(F);break;
+  case 'fDel':if(confirm('¿ELIMINAR ESTE GASTO DE '+fmt(F.monto)+'?')){S.gastos=S.gastos.filter(x=>x.id!==F.id);encolar({op:'delete',id:F.id});guardarLocal();toast('GASTO ELIMINADO','ok');sync();back()}break;
+  case 'mic':startRec();break;
+  case 'dEdit':stopRec();replaceView('form',{f:fDesdeDict()});break;
+  case 'dSave':{stopRec();const f=fDesdeDict();if(!f.dict){toast('DICTA O ESCRIBE EL GASTO PRIMERO','ba');break}const er=validar(f);if(er){toast(er+' · COMPLÉTALO AQUÍ','wa',3500);replaceView('form',{f});break}guardarGasto(f);break}
+  case 'topesSave':{const t={};document.querySelectorAll('[data-k]').forEach(i=>{const n=+String(i.value).replace(/\D/g,'');if(n>0)t[i.dataset.k]=n});S.topes=t;encolar({op:'topes',topes:t});guardarLocal();toast('✔ TOPES GUARDADOS','ok');sync();back();break}
+ }
+});
+document.addEventListener('input',e=>{
+ const t=e.target,p=cur().p;
+ if(t.id==='fMonto'){const v=t.value;if(/^[\s$\d.]*$/.test(v)){const n=+v.replace(/\D/g,'');p.f.monto=n;t.value=n?fmt(n):''}else{const m=montos(v.split(/\s+/).map(w=>({n:norm(w)}))).sort((a,b)=>b.val-a.val)[0];p.f.monto=m?m.val:0}updBud()}
+ else if(t.id==='fDet')p.f.detalle=t.value;
+ else if(t.id==='fFecha'){p.f.fecha=t.value;updBud()}
+ else if(t.id==='fExt'){p.f.extra=t.checked;render()}
+ else if(t.id==='dTxt')updProp();
+ else if(t.id==='tQ'){p.q=t.value;updTodos()}
+ else if(t.dataset&&t.dataset.k!=null){const n=+t.value.replace(/\D/g,'');t.value=n?fmt(n):''}
+});
+document.addEventListener('change',e=>{if(e.target.id==='fExt'){cur().p.f.extra=e.target.checked;render()}else if(e.target.id==='fMonto'){const F=cur().p.f;e.target.value=F.monto?fmt(F.monto):''}});
+document.addEventListener('keydown',e=>{
+ const t=e.target,isIn=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'),v=cur().v;
+ if(e.key==='Escape'){if(isIn)t.blur();else back();return}
+ if(isIn){
+  if(e.key!=='Enter'||e.shiftKey)return;
+  if(t.id==='fMonto'){e.preventDefault();const F=cur().p.f;t.value=F.monto?fmt(F.monto):'';const d=$('#fDet');if(F.cat&&d)d.focus();else t.blur()}
+  else if(t.id==='fDet'){e.preventDefault();t.blur();guardarGasto(cur().p.f)}
+  else if(t.id==='dTxt'){e.preventDefault();t.blur()}
+  return;
+ }
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=(e.key||'').toLowerCase();
+ if(v==='home'&&S.yo&&S.clave&&apiUrl()){
+  if(k==='d'){e.preventDefault();abrirDict()}else if(k==='n'){e.preventDefault();abrirNuevo()}else if(k==='r'){e.preventDefault();go('res',{ym:ymNow()})}else if(k==='t'){e.preventDefault();go('todos',{q:''})}
+ }else if(v==='dict'&&(k===' '||k==='m')){e.preventDefault();startRec()}
+ else if(k==='backspace'&&v!=='home'){e.preventDefault();back()}
+});
+window.addEventListener('online',sync);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+
+/* ====== INICIO ====== */
+(function init(){
+ try{const q=new URLSearchParams(location.search);if(q.get('api')){S.api=q.get('api');LS.set('api',S.api)}if(q.get('k')){S.clave=up(q.get('k'));LS.set('clave',S.clave)}if(q.get('api')||q.get('k'))history.replaceState(null,'',location.pathname)}catch(e){}
+ history.replaceState({d:0},'');
+ render();sync();
+ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
