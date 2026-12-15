@@ -88,7 +88,7 @@ header.top{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.92);-webkit-ba
 'use strict';
 /* ====== CONFIGURACIÓN ====== */
 const CONFIG_API = 'https://script.google.com/macros/s/AKfycbz_MuOOAKPZ1AXIJf9AMmcvWSiBLpW8jEg7rtv4reIc4HJvPRLacQ-ZSQjxWv7ehZX_qg/exec'; // backend planilla CASA
-const VERSION = '1.3';
+const VERSION = '1.4';
 
 /* ====== CATEGORÍAS ====== */
 const CATS=[
@@ -366,8 +366,8 @@ function vHome(){
  </div>
  <button class="btn mic" data-act="dict">🎤 DICTAR GASTO</button>
  <div class="g2" style="margin-top:10px"><button class="btn pri" data-act="new">✚ NUEVO</button><button class="btn" data-act="res">📊 RESUMEN</button></div>
- <div class="card"><div class="row"><div class="lbl" style="margin:0">ÚLTIMOS GASTOS</div><button class="chip" data-act="todos">VER TODOS</button></div>${itemsHtml(S.gastos.slice().sort(byNew).slice(0,6))||'<div class="hint">AÚN NO HAY GASTOS</div>'}</div>
- <div class="hint">TECLADO FÍSICO: D DICTAR · N NUEVO · R RESUMEN · T TODOS</div>`;
+ <div class="card"><div class="row"><div class="lbl" style="margin:0">ÚLTIMOS GASTOS</div><button class="chip" data-act="todos">🔎 BUSCAR</button></div>${itemsHtml(S.gastos.slice().sort(byNew).slice(0,6))||'<div class="hint">AÚN NO HAY GASTOS</div>'}</div>
+ <div class="hint">TECLADO FÍSICO: D DICTAR · N NUEVO · R RESUMEN · B BUSCAR</div>`;
 }
 function nuevoF(o){return Object.assign({monto:0,fecha:hoy(),cat:'',sub:'',persona:'',detalle:'',extra:false},o||{})}
 function vForm(p){
@@ -482,15 +482,32 @@ function vCat(p){
  <div class="card">${itemsHtml(a)||'<div class="hint">SIN GASTOS ESTE MES</div>'}</div>
  <button class="btn pri" data-act="newCat">✚ AGREGAR GASTO AQUÍ</button>`;
 }
+const PERIODOS=[['TODO',''],['ESTE MES','m0'],['MES ANTERIOR','m1'],['ÚLTIMOS 3 MESES','m3']];
 function vTodos(p){
- return `<input class="in" id="tQ" placeholder="BUSCAR: DETALLE, CATEGORÍA, PERSONA…" value="${esc(p.q||'')}" autocomplete="off" autocapitalize="characters" style="margin-top:8px">
- <div class="hint" id="tTot"></div><div class="card" id="tL"></div>`;
+ const chip=(act,v,on,txt)=>`<button class="chip ${on?'on':''}" data-act="${act}" data-v="${esc(v)}">${txt}</button>`;
+ return `<input class="in" id="tQ" type="search" placeholder="🔎 BUSCAR: DETALLE, MONTO, FECHA…" value="${esc(p.q||'')}" autocomplete="off" autocapitalize="characters" enterkeyhint="search" style="margin-top:8px">
+ <div class="lbl mt">PERIODO</div><div class="mes">${PERIODOS.map(([t,v])=>chip('fPerio',v,(p.per||'')===v,t)).join('')}</div>
+ <div class="lbl">CATEGORÍA</div><div class="mes">${chip('fCatB','',!p.cat,'TODAS')}${CATS.map(c=>chip('fCatB',c.n,p.cat===c.n,c.i+' '+esc(c.n))).join('')}</div>
+ <div class="lbl">PERSONA O QUIÉN LO INGRESÓ</div><div class="mes">${chip('fQuien','',!p.quien,'TODOS')}${PERS.map(x=>chip('fQuien',x,p.quien===x,x)).join('')}${chip('fExtB','1',p.ext,'⚡ SOLO EXTRAORDINARIOS')}</div>
+ <div class="card" id="tTot" style="margin-top:6px"></div><div class="card" id="tL"></div>`;
 }
 function updTodos(){
  const p=cur().p,q=norm(p.q||'').trim(),el=$('#tL');if(!el)return;
- const ws=q.split(/\s+/).filter(Boolean);
- const a=S.gastos.filter(g=>{const h=norm([g.detalle,g.cat,g.sub,g.persona,g.por,g.extra?'extraordinario':'',fCorta(g.fecha),ymName(String(g.fecha).slice(0,7))].join(' '));return ws.every(w=>h.includes(w))}).sort(byNew);
- $('#tTot').textContent=a.length+' GASTOS · TOTAL '+fmt(suma(a))+(a.length>300?' · MOSTRANDO 300':'');
+ const ws=q.split(/\s+/).filter(Boolean),ym0=ymNow();
+ const desde=p.per==='m0'?ym0:p.per==='m1'?ymAdd(ym0,-1):p.per==='m3'?ymAdd(ym0,-2):'',hasta=p.per==='m1'?ymAdd(ym0,-1):'';
+ const a=S.gastos.filter(g=>{
+  const ym=String(g.fecha).slice(0,7);
+  if(desde&&ym<desde)return false;if(hasta&&ym>hasta)return false;
+  if(p.cat&&g.cat!==p.cat)return false;
+  if(p.quien&&g.persona!==p.quien&&g.por!==p.quien)return false;
+  if(p.ext&&!g.extra)return false;
+  const h=norm([g.detalle,g.cat,g.sub,g.persona,g.por,g.extra?'extraordinario':'',fCorta(g.fecha),ymName(ym),String(g.fecha),String(Math.round(+g.monto||0)),fmt(g.monto)].join(' '));
+  return ws.every(w=>h.includes(w)||h.includes(w.replace(/[.$]/g,'')));
+ }).sort(byNew);
+ const tot=suma(a),filtros=!!(q||p.per||p.cat||p.quien||p.ext);
+ const porCat={};a.forEach(g=>porCat[g.cat]=(porCat[g.cat]||0)+(+g.monto||0));
+ const top=Object.entries(porCat).sort((x,y)=>y[1]-x[1]).slice(0,4);
+ $('#tTot').innerHTML=`<div class="row"><div><div class="lbl" style="margin:0">${filtros?'RESULTADO':'TODOS LOS GASTOS'}</div><div class="big" style="font-size:24px">${fmt(tot)}</div></div><div style="text-align:right;font-size:12px;color:var(--mu)">${a.length} GASTOS${filtros?`<br><button class="chip" data-act="fLimpiar" style="margin-top:4px">✕ LIMPIAR</button>`:''}</div></div>${!p.cat&&top.length>1?`<div class="al">${top.map(([k,v])=>`<span style="background:var(--c2)">${esc(k)}: ${fmt(v)}</span>`).join('')}</div>`:''}${a.length>300?'<div class="hint">MOSTRANDO LOS 300 MÁS RECIENTES</div>':''}`;
  el.innerHTML=itemsHtml(a.slice(0,300))||'<div class="hint">SIN RESULTADOS</div>';
 }
 function vTopes(){
@@ -515,7 +532,7 @@ function render(){
  if(v==='home')t='CASA · '+MESES[new Date().getMonth()];
  if(v==='form')t=p.f.edit?'EDITAR GASTO':'NUEVO GASTO';
  if(v==='cat')t=p.p?'PERSONAL '+p.p:p.c;
- $('#hdr').innerHTML=(v==='home'?'':'<button class="ib" data-act="back" aria-label="VOLVER">‹</button>')+`<h1>${esc(t)}</h1><span class="dot" id="dot"></span>`+(v==='home'?'<button class="ib" data-act="aj" aria-label="AJUSTES">⚙</button>':'');
+ $('#hdr').innerHTML=(v==='home'?'':'<button class="ib" data-act="back" aria-label="VOLVER">‹</button>')+`<h1>${esc(t)}</h1><span class="dot" id="dot"></span>`+(v==='home'?'<button class="ib" data-act="todos" aria-label="BUSCAR">🔎</button><button class="ib" data-act="aj" aria-label="AJUSTES">⚙</button>':'');
  setNet(S.net);
  const V={home:vHome,form:vForm,dict:vDict,res:vRes,cat:vCat,todos:vTodos,topes:vTopes,aj:vAj}[v]||vHome;
  $('#v').innerHTML=V(p);
@@ -554,6 +571,11 @@ document.addEventListener('click',e=>{
   case 'todos':go('todos',{q:''});break;
   case 'topes':go('topes');break;
   case 'resMes':p.ym=el.dataset.v;render();break;
+  case 'fPerio':p.per=el.dataset.v;render();break;
+  case 'fCatB':p.cat=el.dataset.v;render();break;
+  case 'fQuien':p.quien=el.dataset.v;render();break;
+  case 'fExtB':p.ext=!p.ext;render();break;
+  case 'fLimpiar':p.q='';p.per='';p.cat='';p.quien='';p.ext=false;render();break;
   case 'cat':go('cat',{c:el.dataset.c,p:el.dataset.p||'',ym:p.ym||ymNow()});break;
   case 'newCat':abrirNuevo({cat:p.c,persona:p.p||'',sub:''});break;
   case 'edit':{const g=S.gastos.find(x=>x.id===el.dataset.id);if(g)go('form',{f:Object.assign({},g,{edit:true})});break}
@@ -602,13 +624,13 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Enter'||e.shiftKey)return;
   if(t.id==='fMonto'){e.preventDefault();const F=cur().p.f;t.value=F.monto?fmt(F.monto):'';const d=$('#fDet');if(F.cat&&d)d.focus();else t.blur()}
   else if(t.id==='fDet'){e.preventDefault();t.blur();guardarGasto(cur().p.f)}
-  else if(t.id==='dTxt'){e.preventDefault();t.blur()}
+  else if(t.id==='dTxt'||t.id==='tQ'){e.preventDefault();t.blur()}
   return;
  }
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  const k=(e.key||'').toLowerCase();
  if(v==='home'&&S.yo&&apiUrl()){
-  if(k==='d'){e.preventDefault();abrirDict()}else if(k==='n'){e.preventDefault();abrirNuevo()}else if(k==='r'){e.preventDefault();go('res',{ym:ymNow()})}else if(k==='t'){e.preventDefault();go('todos',{q:''})}
+  if(k==='d'){e.preventDefault();abrirDict()}else if(k==='n'){e.preventDefault();abrirNuevo()}else if(k==='r'){e.preventDefault();go('res',{ym:ymNow()})}else if(k==='t'||k==='b'||k==='/'){e.preventDefault();go('todos',{q:''});setTimeout(()=>{const t=$('#tQ');t&&t.focus()},50)}
  }else if(v==='dict'&&(k===' '||k==='m')){e.preventDefault();startRec()}
  else if(k==='backspace'&&v!=='home'){e.preventDefault();back()}
 });
