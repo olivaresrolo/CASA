@@ -83,8 +83,8 @@ header.top{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.92);-webkit-ba
 <script>
 'use strict';
 /* ====== CONFIGURACIÓN ====== */
-const CONFIG_API = ''; // URL del Apps Script (/exec). Si queda vacío, se pide al entrar.
-const VERSION = '1.1';
+const CONFIG_API = 'https://script.google.com/macros/s/AKfycbz_MuOOAKPZ1AXIJf9AMmcvWSiBLpW8jEg7rtv4reIc4HJvPRLacQ-ZSQjxWv7ehZX_qg/exec'; // backend planilla CASA
+const VERSION = '1.2';
 
 /* ====== CATEGORÍAS ====== */
 const CATS=[
@@ -188,14 +188,14 @@ const byNew=(a,b)=>String(b.fecha).localeCompare(String(a.fecha))||String(b.ts||
 const LS={get(k,d){try{const v=localStorage.getItem('casa_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('casa_'+k,JSON.stringify(v))}catch(e){}}};
 
 /* ====== ESTADO ====== */
-const S={gastos:LS.get('gastos',[]),topes:LS.get('topes',{}),cola:LS.get('cola',[]),yo:LS.get('yo',''),api:LS.get('api',''),clave:LS.get('clave',''),net:''};
+const S={gastos:LS.get('gastos',[]),topes:LS.get('topes',{}),cola:LS.get('cola',[]),yo:LS.get('yo',''),api:LS.get('api',''),net:''};
 const apiUrl=()=>CONFIG_API||S.api;
 function guardarLocal(){LS.set('gastos',S.gastos);LS.set('topes',S.topes);LS.set('cola',S.cola)}
 
 /* ====== BACKEND ====== */
 async function api(action,data){
  if(!apiUrl())throw new Error('SIN URL DE PLANILLA');
- const r=await fetch(apiUrl(),{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},data||{},{action,clave:S.clave}))});
+ const r=await fetch(apiUrl(),{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},data||{},{action}))});
  let j;try{j=await r.json()}catch(e){throw new Error('RESPUESTA INVÁLIDA DE LA PLANILLA')}
  if(!j.ok){const er=new Error(up(j.error||'ERROR'));er.srv=1;throw er}
  return j;
@@ -208,7 +208,7 @@ function encolar(op){
 }
 let syncing=false;
 async function sync(){
- if(syncing||!apiUrl()||!S.clave)return;
+ if(syncing||!apiUrl())return;
  syncing=true;setNet(S.cola.length?'wa':'');
  try{
   while(S.cola.length){const op=S.cola[0];await api(op.op,op);S.cola.shift();guardarLocal()}
@@ -218,7 +218,6 @@ async function sync(){
   const v=cur().v;if(v!=='form'&&v!=='dict'&&v!=='topes'&&v!=='aj')render();
  }catch(e){
   setNet(S.cola.length?'wa':'ba');
-  if(e.srv&&/CLAVE/.test(e.message)){toast('CLAVE INCORRECTA — REVISA AJUSTES','ba',4000)}
  }finally{syncing=false;setNet(S.net)}
 }
 function setNet(c){S.net=c;const d=$('#dot');if(d){d.className='dot '+(S.cola.length&&c!=='ba'?'wa':c)}}
@@ -349,11 +348,10 @@ function vOnboard(){
  return `<div class="banner">BIENVENIDO. CONFIGURA ESTE TELÉFONO UNA SOLA VEZ.</div>
  <div class="card"><div class="lbl">¿QUIÉN USA ESTE TELÉFONO?</div><div class="chips">${PERS.map(p=>`<button class="chip ${S.yo===p?'on':''}" data-act="yo" data-v="${p}">${p}</button>`).join('')}</div></div>
  ${CONFIG_API?'':`<div class="card"><div class="lbl">URL DE LA PLANILLA (APPS SCRIPT)</div><input class="in nocase" id="obApi" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(S.api)}" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url"></div>`}
- <div class="card"><div class="lbl">CLAVE FAMILIAR</div><input class="in" id="obKey" type="password" value="${esc(S.clave)}" autocomplete="off" autocapitalize="characters"></div>
  <button class="btn pri" data-act="obOk">ENTRAR</button>`;
 }
 function vHome(){
- if(!S.yo||!S.clave||!apiUrl())return vOnboard();
+ if(!S.yo||!apiUrl())return vOnboard();
  const ym=ymNow(),gm=gastosMes(ym),tot=suma(gm),tp=topeTotal(),nv=nivel(tot,tp),ext=suma(gm.filter(g=>g.extra)),al=alertas(ym);
  return `<div class="card" data-act="res">
   <div class="lbl">GASTADO EN ${MESES[+ym.slice(5)-1]}</div>
@@ -481,8 +479,7 @@ function vTopes(){
 function vAj(){
  return `<div class="card"><div class="lbl">¿QUIÉN USA ESTE TELÉFONO?</div><div class="chips">${PERS.map(p=>`<button class="chip ${S.yo===p?'on':''}" data-act="ajYo" data-v="${p}">${p}</button>`).join('')}</div></div>
  ${CONFIG_API?'':`<div class="card"><div class="lbl">URL DE LA PLANILLA (APPS SCRIPT)</div><input class="in nocase" id="ajApi" value="${esc(S.api)}" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url"></div>`}
- <div class="card"><div class="lbl">CLAVE FAMILIAR</div><input class="in" id="ajKey" type="password" value="${esc(S.clave)}" autocomplete="off"></div>
- <button class="btn pri" data-act="ajSave">✔ GUARDAR Y PROBAR</button>
+ <button class="btn pri" data-act="ajSave">✔ PROBAR CONEXIÓN</button>
  <div class="card mt"><div class="row"><span style="font-size:13px;font-weight:700">PENDIENTES DE SUBIR: ${S.cola.length}</span><button class="chip" data-act="sync">⟳ SINCRONIZAR</button></div>
  <div style="font-size:12px;color:var(--mu);margin-top:6px">LOS GASTOS SE GUARDAN EN EL TELÉFONO Y SE SUBEN A LA PLANILLA APENAS HAY CONEXIÓN.</div></div>
  <div class="hint">PRESUPUESTO CASA · VERSIÓN ${VERSION}</div>`;
@@ -539,15 +536,14 @@ document.addEventListener('click',e=>{
   case 'edit':{const g=S.gastos.find(x=>x.id===el.dataset.id);if(g)go('form',{f:Object.assign({},g,{edit:true})});break}
   case 'yo':S.yo=el.dataset.v;LS.set('yo',S.yo);render();break;
   case 'obOk':case 'ajSave':{
-   const ai=$(a==='obOk'?'#obApi':'#ajApi'),ki=$(a==='obOk'?'#obKey':'#ajKey');
-   if(ai)S.api=ai.value.trim();S.clave=up(ki?ki.value:S.clave);
+   const ai=$(a==='obOk'?'#obApi':'#ajApi');
+   if(ai)S.api=ai.value.trim();
    if(!S.yo){toast('ELIGE QUIÉN USA ESTE TELÉFONO','ba');break}
    if(!apiUrl()){toast('FALTA LA URL DE LA PLANILLA','ba');break}
-   if(!S.clave){toast('FALTA LA CLAVE','ba');break}
-   LS.set('api',S.api);LS.set('clave',S.clave);LS.set('yo',S.yo);
+   LS.set('api',S.api);LS.set('yo',S.yo);
    toast('PROBANDO CONEXIÓN…','ok',8000);
    api('ping').then(()=>{toast('✔ CONECTADO A LA PLANILLA','ok');sync();if(a==='ajSave')back();else render()})
-    .catch(err=>{if(err.srv){S.clave='';LS.set('clave','');toast(err.message,'ba',4500)}else{toast('SIN CONEXIÓN · SE SINCRONIZARÁ DESPUÉS','wa',4000);if(a==='ajSave')back();else render()}});
+    .catch(()=>{toast('SIN CONEXIÓN · SE SINCRONIZARÁ DESPUÉS','wa',4000);if(a==='ajSave')back();else render()});
    break}
   case 'ajYo':S.yo=el.dataset.v;LS.set('yo',S.yo);render();break;
   case 'sync':sync().then(()=>{if(cur().v==='aj')render();toast(S.cola.length?'QUEDAN PENDIENTES · REVISA CONEXIÓN':'✔ TODO SINCRONIZADO',S.cola.length?'wa':'ok')});break;
@@ -588,7 +584,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  const k=(e.key||'').toLowerCase();
- if(v==='home'&&S.yo&&S.clave&&apiUrl()){
+ if(v==='home'&&S.yo&&apiUrl()){
   if(k==='d'){e.preventDefault();abrirDict()}else if(k==='n'){e.preventDefault();abrirNuevo()}else if(k==='r'){e.preventDefault();go('res',{ym:ymNow()})}else if(k==='t'){e.preventDefault();go('todos',{q:''})}
  }else if(v==='dict'&&(k===' '||k==='m')){e.preventDefault();startRec()}
  else if(k==='backspace'&&v!=='home'){e.preventDefault();back()}
@@ -598,7 +594,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ====== INICIO ====== */
 (function init(){
- try{const q=new URLSearchParams(location.search);if(q.get('api')){S.api=q.get('api');LS.set('api',S.api)}if(q.get('k')){S.clave=up(q.get('k'));LS.set('clave',S.clave)}if(q.get('api')||q.get('k'))history.replaceState(null,'',location.pathname)}catch(e){}
+ try{const q=new URLSearchParams(location.search);if(q.get('api')){S.api=q.get('api');LS.set('api',S.api)}if(q.get('api'))history.replaceState(null,'',location.pathname)}catch(e){}
  history.replaceState({d:0},'');
  render();sync();
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
