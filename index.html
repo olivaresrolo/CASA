@@ -73,6 +73,10 @@ header.top{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.92);-webkit-ba
 .sel{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid var(--ac);border-radius:12px;background:#0f1a30;font-weight:700}
 .tp{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln)}.tp span{flex:1;font-size:13px;font-weight:700}.tp input{width:44%;text-align:right;padding:9px 10px}
 .mt{margin-top:12px}
+.torta{display:block;width:min(240px,70vw);height:auto;margin:4px auto 2px}.torta path,.torta circle{cursor:pointer}.torta .tl{fill:#fff;font-size:13px;font-weight:800;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3px}
+.lg{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln)}.lg:last-of-type{border-bottom:0}.lg i{width:14px;height:14px;border-radius:4px;flex:none}.lg.sub{padding-left:24px}.lg.sub i{width:10px;height:10px}
+.lgt{flex:1;min-width:0}.lgt .nm{display:block;font-weight:700;font-size:13px}.lg.sub .nm{font-size:12px}.lgt .vv{display:block;font-size:12px;color:var(--mu)}.lg .pct{font-size:11px;white-space:nowrap}
+@media (max-height:640px){.torta{width:min(180px,55vw)}}
 @media (max-height:640px){.btn.mic{min-height:60px;font-size:18px}.btn{min-height:46px}.big{font-size:24px}.card{padding:10px;margin:8px 0}.micbig{width:82px;height:82px;font-size:34px}.monto{font-size:26px;padding:8px}.cc{min-height:50px}}
 </style>
 </head>
@@ -84,7 +88,7 @@ header.top{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.92);-webkit-ba
 'use strict';
 /* ====== CONFIGURACIÓN ====== */
 const CONFIG_API = 'https://script.google.com/macros/s/AKfycbz_MuOOAKPZ1AXIJf9AMmcvWSiBLpW8jEg7rtv4reIc4HJvPRLacQ-ZSQjxWv7ehZX_qg/exec'; // backend planilla CASA
-const VERSION = '1.2';
+const VERSION = '1.3';
 
 /* ====== CATEGORÍAS ====== */
 const CATS=[
@@ -441,15 +445,34 @@ function fDesdeDict(){
  const txt=($('#dTxt')||{}).value||'';const r=interpretar(txt);
  return nuevoF({monto:r.monto,cat:r.cat,sub:r.sub||(r.cat?'OTROS':''),persona:r.persona,detalle:r.detalle,fecha:r.fecha,extra:r.extra,dict:up(txt)});
 }
+const COLORES=['#4f8cff','#f5a524','#2fbf71','#ec4899','#a855f7','#06b6d4','#ef4444','#84cc16','#f97316','#94a3b8','#14b8a6','#eab308','#8b5cf6','#f43f5e','#64748b'];
+function tortaSvg(items,tot){
+ const R=100,C=110;let a0=-Math.PI/2,out='';
+ if(items.length===1){const it=items[0];return `<svg viewBox="0 0 220 220" class="torta"><circle cx="${C}" cy="${C}" r="${R}" fill="${it.col}" data-act="cat" data-c="${esc(it.n)}"/></svg>`}
+ items.forEach(it=>{
+  const a1=a0+it.v/tot*Math.PI*2,lg=(a1-a0)>Math.PI?1:0;
+  const x0=C+R*Math.cos(a0),y0=C+R*Math.sin(a0),x1=C+R*Math.cos(a1),y1=C+R*Math.sin(a1);
+  out+=`<path d="M${C},${C} L${x0.toFixed(2)},${y0.toFixed(2)} A${R},${R} 0 ${lg} 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${it.col}" stroke="#000" stroke-width="1.5" data-act="cat" data-c="${esc(it.n)}"/>`;
+  const am=(a0+a1)/2,pc=it.v/tot;
+  if(pc>=.07)out+=`<text x="${(C+R*.62*Math.cos(am)).toFixed(1)}" y="${(C+R*.62*Math.sin(am)).toFixed(1)}" text-anchor="middle" dominant-baseline="central" class="tl">${Math.round(pc*100)}%</text>`;
+  a0=a1;
+ });
+ return `<svg viewBox="0 0 220 220" class="torta">${out}</svg>`;
+}
 function vRes(p){
  const ym=p.ym||ymNow(),gm=gastosMes(ym),tot=suma(gm),tp=topeTotal(),ext=suma(gm.filter(g=>g.extra));
  const meses=[0,1,2,3,4,5,6].map(k=>ymAdd(ymNow(),-k));
- const rows=CATS.map(c=>{let h=rowH(c.i+' '+c.n,gastado(ym,c.n),tope(c.n),`data-act="cat" data-c="${esc(c.n)}"`);
-  if(c.p)h+=PERS.map(x=>rowH(x,gastado(ym,c.n,x),tope(c.n,x),`data-act="cat" data-c="${esc(c.n)}" data-p="${x}"`,'sub')).join('');return h}).join('');
+ const items=CATS.map(c=>({n:c.n,i:c.i,p:c.p,v:gastado(ym,c.n)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);items.forEach((x,k)=>x.col=COLORES[k%COLORES.length]);
+ const sinG=CATS.length-items.length;
+ const tag=(g,t)=>{if(!t)return '<span class="pct" style="color:var(--mu)">SIN TOPE</span>';const n=nivel(g,t);return `<span class="pct ${n}">${n==='ba'?'⛔':n==='wa'?'⚠':''} ${Math.round(g/t*100)}% TOPE</span>`};
+ const leyenda=items.map(it=>{
+  let h=`<div class="lg" data-act="cat" data-c="${esc(it.n)}"><i style="background:${it.col}"></i><div class="lgt"><span class="nm">${it.i} ${esc(it.n)}</span><span class="vv">${fmt(it.v)} · ${Math.round(it.v/tot*100)}% DEL MES</span></div>${tag(it.v,tope(it.n))}</div>`;
+  if(it.p)h+=PERS.map(x=>{const g=gastado(ym,it.n,x),t=tope(it.n,x);if(!g&&!t)return '';return `<div class="lg sub" data-act="cat" data-c="${esc(it.n)}" data-p="${x}"><i style="background:${it.col};opacity:.5"></i><div class="lgt"><span class="nm">${x}</span><span class="vv">${fmt(g)}</span></div>${tag(g,t)}</div>`}).join('');
+  return h}).join('');
  return `<div class="mes">${meses.map(m=>`<button class="chip ${m===ym?'on':''}" data-act="resMes" data-v="${m}">${esc(ymName(m))}</button>`).join('')}</div>
  <div class="card">${rowH('TOTAL '+ymName(ym),tot,tp,'')}${ext?`<div style="font-size:12px;color:var(--mu);margin-top:6px">⚡ EXTRAORDINARIOS (INCLUIDOS EN EL TOTAL): ${fmt(ext)}</div>`:''}<div style="font-size:12px;color:var(--mu);margin-top:4px">${gm.length} GASTOS REGISTRADOS</div></div>
- <div class="g2"><button class="btn" data-act="topes">🎯 TOPES</button><button class="btn" data-act="todos">🔎 BUSCAR</button></div>
- <div class="card">${rows}</div>`;
+ <div class="card">${items.length?tortaSvg(items,tot)+`<div class="hint">TOCA UNA PORCIÓN O UNA FILA PARA VER EL DETALLE</div>`+leyenda+(sinG?`<div class="hint">${sinG} CATEGORÍAS SIN GASTOS ESTE MES</div>`:''):'<div class="hint">SIN GASTOS EN ESTE MES</div>'}</div>
+ <div class="g2"><button class="btn" data-act="topes">🎯 TOPES</button><button class="btn" data-act="todos">🔎 BUSCAR</button></div>`;
 }
 function vCat(p){
  const ym=p.ym||ymNow(),a=gastosMes(ym).filter(g=>g.cat===p.c&&(!p.p||g.persona===p.p)).sort(byNew);
